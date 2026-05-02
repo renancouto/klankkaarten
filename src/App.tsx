@@ -4,7 +4,7 @@ import { ProgressBar } from './components/ProgressBar'
 import { dutchSounds } from './data/sounds'
 
 function App() {
-  const [shuffledSounds] = useState(() => {
+  const [shuffledSounds, setShuffledSounds] = useState(() => {
     return [...dutchSounds].sort(() => Math.random() - 0.5)
   })
 
@@ -33,6 +33,7 @@ function App() {
       setIsFinished(true)
       setCurrentIndex(shuffledSounds.length)
     } else {
+      setShuffledSounds([...dutchSounds].sort(() => Math.random() - 0.5))
       setCurrentIndex(-1)
       setStartTime(null)
       setElapsedTime(0)
@@ -40,17 +41,35 @@ function App() {
     }
   }, [currentIndex, shuffledSounds.length])
 
+  const handleBack = useCallback(() => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1)
+      setIsFinished(false)
+    } else if (currentIndex === 0) {
+      setCurrentIndex(-1)
+      setStartTime(null)
+      setElapsedTime(0)
+      setIsFinished(false)
+    } else if (currentIndex === shuffledSounds.length) {
+      setCurrentIndex(shuffledSounds.length - 1)
+      setIsFinished(false)
+    }
+  }, [currentIndex, shuffledSounds.length])
+
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (event.code === 'Space') {
+      if (event.code === 'Space' || event.code === 'ArrowRight') {
         event.preventDefault()
         handleCardClick()
+      } else if (event.code === 'ArrowLeft') {
+        event.preventDefault()
+        handleBack()
       }
     }
 
     window.addEventListener('keydown', handleKeyPress)
     return () => window.removeEventListener('keydown', handleKeyPress)
-  }, [handleCardClick])
+  }, [handleCardClick, handleBack])
 
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000)
